@@ -1,22 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../api/client';
+import { Button } from '../../components/common/Button';
+import { theme } from '../../styles/theme';
 
-const CONDITION_OPTIONS = ['최상', '상', '중', '하'];
+const CONDITION_OPTIONS = [
+  { value: 'NEW',       label: '새 책 수준' },
+  { value: 'LIKE_NEW',  label: '최상' },
+  { value: 'GOOD',      label: '상' },
+  { value: 'FAIR',      label: '중' },
+  { value: 'POOR',      label: '하' },
+];
 
 const RULES = {
-  bookId: (v) => { if (!v) return '도서를 검색해서 선택해 주세요.'; },
-  title: (v) => {
+  bookId:      (v) => { if (!v) return '도서를 검색해서 선택해 주세요.'; },
+  title:       (v) => {
     if (!v?.trim()) return '제목을 입력하세요.';
     if (v.length > 100) return '제목은 100자 이하여야 합니다.';
   },
   description: (v) => { if (!v?.trim()) return '설명을 입력하세요.'; },
-  price: (v) => {
+  price:       (v) => {
     if (!v && v !== 0) return '가격을 입력하세요.';
     const n = Number(v);
-    if (isNaN(n) || n < 1 || n > 10000000) return '가격은 1원 이상 10,000,000원 이하여야 합니다.';
+    if (isNaN(n) || n < 1 || n > 10000000) return '1원 이상 10,000,000원 이하로 입력하세요.';
   },
-  condition: (v) => { if (!v) return '도서 상태를 선택하세요.'; },
+  condition:   (v) => { if (!v) return '도서 상태를 선택하세요.'; },
 };
 
 function validate(form) {
@@ -87,59 +95,114 @@ export function CreateSalePostPage() {
   }
 
   return (
-    <div style={{ maxWidth: '600px', margin: '0 auto', padding: '32px 16px' }}>
-      <button onClick={() => navigate('/')}
-        style={{ marginBottom: '20px', background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280', fontSize: '14px', padding: 0 }}>
-        ← 목록으로
-      </button>
-
-      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: '12px', padding: '32px' }}>
-        <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '24px' }}>판매글 등록</h2>
-
-        <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-
-          <div>
-            <label style={labelStyle}>도서 검색 <Required /></label>
-            <BookSearch selected={selectedBook} onSelect={handleBookSelect} hasError={!!errors.bookId} />
-            {errors.bookId && <p style={errorStyle}>{errors.bookId}</p>}
-          </div>
-
-          <Field label="제목" name="title" value={form.title} error={errors.title}
-            onChange={handleChange} onBlur={handleBlur} placeholder="판매글 제목 (최대 100자)" required maxLength={100} />
-
-          <div>
-            <label style={labelStyle}>설명 <Required /></label>
-            <textarea name="description" value={form.description} onChange={handleChange}
-              onBlur={handleBlur} placeholder="도서 상태, 구매 시기 등 상세 설명을 입력하세요"
-              rows={5} style={{ ...inputStyle(!!errors.description), resize: 'vertical' }} />
-            {errors.description && <p style={errorStyle}>{errors.description}</p>}
-          </div>
-
-          <Field label="가격 (원)" name="price" type="number" value={form.price} error={errors.price}
-            onChange={handleChange} onBlur={handleBlur} placeholder="1 ~ 10,000,000" required min={1} max={10000000} />
-
-          <div>
-            <label style={labelStyle}>도서 상태 <Required /></label>
-            <select name="condition" value={form.condition} onChange={handleChange} onBlur={handleBlur}
-              style={{ ...inputStyle(!!errors.condition), background: '#fff' }}>
-              <option value="">선택하세요</option>
-              {CONDITION_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-            {errors.condition && <p style={errorStyle}>{errors.condition}</p>}
-          </div>
-
-          {submitError && <p style={{ color: '#ef4444', fontSize: '13px', margin: 0 }}>{submitError}</p>}
-
-          <button type="submit" className="button" disabled={loading}
-            style={{ margin: '4px 0 0 0', width: '100%', padding: '12px', boxSizing: 'border-box' }}>
-            {loading ? '등록 중...' : '판매글 등록'}
+    <div style={{ background: theme.colors.bg, minHeight: '100vh' }}>
+      {/* Page Header */}
+      <div style={{ background: theme.colors.surface, borderBottom: `1px solid ${theme.colors.border}` }}>
+        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '28px 32px' }}>
+          <button
+            onClick={() => navigate('/market')}
+            style={{
+              background: 'none', border: 'none', cursor: 'pointer',
+              color: theme.colors.textMuted, fontSize: theme.font.size.sm,
+              fontWeight: theme.font.weight.medium, padding: 0,
+              display: 'flex', alignItems: 'center', gap: '4px',
+              marginBottom: '12px',
+            }}
+          >
+            ← 중고 도서 목록
           </button>
-        </form>
+          <h1 style={{ fontSize: theme.font.size.xxl, fontWeight: theme.font.weight.bold, color: theme.colors.textPrimary, margin: 0, letterSpacing: '-0.02em' }}>
+            판매글 등록
+          </h1>
+          <p style={{ fontSize: theme.font.size.base, color: theme.colors.textMuted, marginTop: '6px' }}>
+            판매할 도서 정보를 입력해 주세요
+          </p>
+        </div>
+      </div>
+
+      {/* Form */}
+      <div style={{ maxWidth: '720px', margin: '0 auto', padding: '32px 32px 64px' }}>
+        <div
+          style={{
+            background: theme.colors.surface,
+            border: `1px solid ${theme.colors.border}`,
+            borderRadius: theme.radius.xl,
+            padding: '36px 40px',
+            boxShadow: theme.shadow.md,
+          }}
+        >
+          <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+
+            {/* Book search */}
+            <div>
+              <FormLabel required>도서 검색</FormLabel>
+              <BookSearch selected={selectedBook} onSelect={handleBookSelect} hasError={!!errors.bookId} />
+              {errors.bookId && <ErrorMsg>{errors.bookId}</ErrorMsg>}
+            </div>
+
+            <FormField label="제목" name="title" value={form.title} error={errors.title}
+              onChange={handleChange} onBlur={handleBlur} placeholder="판매글 제목 (최대 100자)" required maxLength={100} />
+
+            {/* Description */}
+            <div>
+              <FormLabel required>설명</FormLabel>
+              <textarea
+                name="description" value={form.description}
+                onChange={handleChange} onBlur={handleBlur}
+                placeholder="도서 상태, 구매 시기 등 상세 설명을 입력하세요"
+                rows={5}
+                style={{ ...inputBase(!!errors.description), resize: 'vertical', lineHeight: 1.6 }}
+              />
+              {errors.description && <ErrorMsg>{errors.description}</ErrorMsg>}
+            </div>
+
+            <FormField label="가격 (원)" name="price" type="number" value={form.price} error={errors.price}
+              onChange={handleChange} onBlur={handleBlur} placeholder="1 ~ 10,000,000" required min={1} max={10000000} />
+
+            {/* Condition select */}
+            <div>
+              <FormLabel required>도서 상태</FormLabel>
+              <select
+                name="condition" value={form.condition}
+                onChange={handleChange} onBlur={handleBlur}
+                style={{ ...inputBase(!!errors.condition), background: theme.colors.surface, cursor: 'pointer' }}
+              >
+                <option value="">선택하세요</option>
+                {CONDITION_OPTIONS.map(({ value, label }) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+              {errors.condition && <ErrorMsg>{errors.condition}</ErrorMsg>}
+            </div>
+
+            {submitError && (
+              <div
+                style={{
+                  background: '#FEF2F2', border: '1px solid #FECACA',
+                  borderRadius: theme.radius.md, padding: '12px 16px',
+                  color: '#DC2626', fontSize: theme.font.size.sm,
+                }}
+              >
+                {submitError}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: '12px', paddingTop: '4px' }}>
+              <Button type="button" variant="secondary" size="lg" onClick={() => navigate('/market')}>
+                취소
+              </Button>
+              <Button type="submit" variant="primary" size="lg" fullWidth disabled={loading}>
+                {loading ? '등록 중...' : '판매글 등록'}
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
 }
 
+// ── BookSearch ─────────────────────────────────────────────────────────────
 function BookSearch({ selected, onSelect, hasError }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -180,19 +243,28 @@ function BookSearch({ selected, onSelect, hasError }) {
 
   if (selected?.bookId) {
     return (
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px',
-        border: '1px solid #3182f6', borderRadius: '6px', background: '#eff6ff',
-      }}>
+      <div
+        style={{
+          display: 'flex', alignItems: 'center', gap: '12px',
+          padding: '12px 14px',
+          border: `1.5px solid ${theme.colors.primary}`,
+          borderRadius: theme.radius.md,
+          background: theme.colors.primaryMuted,
+        }}
+      >
         {selected.thumbnailUrl && (
-          <img src={selected.thumbnailUrl} alt="" style={{ width: '36px', height: '48px', objectFit: 'cover', borderRadius: '2px' }} />
+          <img src={selected.thumbnailUrl} alt="" style={{ width: '36px', height: '48px', objectFit: 'cover', borderRadius: '3px', flexShrink: 0 }} />
         )}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: '600', fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selected.title}</div>
-          <div style={{ fontSize: '12px', color: '#6b7280', marginTop: '2px' }}>{selected.author}</div>
+          <p style={{ fontWeight: theme.font.weight.semibold, fontSize: theme.font.size.base, color: theme.colors.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '2px' }}>
+            {selected.title}
+          </p>
+          <p style={{ fontSize: theme.font.size.sm, color: theme.colors.textMuted }}>{selected.author}</p>
         </div>
-        <button type="button" onClick={() => onSelect({ bookId: '' })}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', fontSize: '18px', lineHeight: 1 }}>
+        <button
+          type="button" onClick={() => onSelect({ bookId: '' })}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', color: theme.colors.textMuted, fontSize: '20px', lineHeight: 1, padding: '0 2px', flexShrink: 0 }}
+        >
           ×
         </button>
       </div>
@@ -201,46 +273,46 @@ function BookSearch({ selected, onSelect, hasError }) {
 
   return (
     <div ref={containerRef} style={{ position: 'relative' }}>
-      <input type="text" value={query} onChange={(e) => setQuery(e.target.value)}
-        onFocus={() => results.length > 0 && setOpen(true)}
-        placeholder="도서 제목으로 검색하세요"
-        style={inputStyle(hasError)} />
-      {searching && (
-        <span style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af', fontSize: '12px' }}>
-          검색 중...
-        </span>
-      )}
+      <div style={{ position: 'relative' }}>
+        <input
+          type="text" value={query} onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => results.length > 0 && setOpen(true)}
+          placeholder="도서 제목으로 검색하세요"
+          style={inputBase(hasError)}
+        />
+        {searching && (
+          <span style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: theme.colors.textMuted, fontSize: theme.font.size.sm }}>
+            검색 중...
+          </span>
+        )}
+      </div>
+
       {open && results.length > 0 && (
-        <ul style={{
-          position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0,
-          background: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.1)', margin: 0, padding: 0,
-          listStyle: 'none', zIndex: 50, maxHeight: '300px', overflowY: 'auto',
-        }}>
+        <ul
+          style={{
+            position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0,
+            background: theme.colors.surface, border: `1px solid ${theme.colors.border}`,
+            borderRadius: theme.radius.md, boxShadow: theme.shadow.lg,
+            margin: 0, padding: 0, listStyle: 'none', zIndex: 50,
+            maxHeight: '280px', overflowY: 'auto',
+          }}
+        >
           {results.map((book) => (
-            <li key={book.bookId} onMouseDown={() => handleSelect(book)}
-              style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', cursor: 'pointer', borderBottom: '1px solid #f3f4f6' }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = '#f9fafb')}
-              onMouseLeave={(e) => (e.currentTarget.style.background = '')}>
-              {book.thumbnailUrl && (
-                <img src={book.thumbnailUrl} alt="" style={{ width: '32px', height: '42px', objectFit: 'cover', borderRadius: '2px', flexShrink: 0 }} />
-              )}
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '14px', fontWeight: '500', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{book.title}</div>
-                <div style={{ fontSize: '12px', color: '#6b7280', marginTop: '2px' }}>
-                  {book.author}{book.publisher ? ` · ${book.publisher}` : ''}
-                </div>
-              </div>
-            </li>
+            <SearchResultItem key={book.bookId} book={book} onSelect={handleSelect} />
           ))}
         </ul>
       )}
+
       {open && !searching && results.length === 0 && query.trim() && (
-        <div style={{
-          position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0,
-          background: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px',
-          padding: '16px', textAlign: 'center', color: '#9ca3af', fontSize: '14px', zIndex: 50,
-        }}>
+        <div
+          style={{
+            position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0,
+            background: theme.colors.surface, border: `1px solid ${theme.colors.border}`,
+            borderRadius: theme.radius.md, padding: '20px',
+            textAlign: 'center', color: theme.colors.textMuted,
+            fontSize: theme.font.size.sm, zIndex: 50,
+          }}
+        >
           검색 결과가 없습니다.
         </div>
       )}
@@ -248,26 +320,74 @@ function BookSearch({ selected, onSelect, hasError }) {
   );
 }
 
-function Required() {
-  return <span style={{ color: '#ef4444', marginLeft: '2px' }}>*</span>;
+function SearchResultItem({ book, onSelect }) {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <li
+      onMouseDown={() => onSelect(book)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        display: 'flex', alignItems: 'center', gap: '12px',
+        padding: '10px 14px', cursor: 'pointer',
+        background: hovered ? theme.colors.bg : 'transparent',
+        borderBottom: `1px solid ${theme.colors.borderLight}`,
+        transition: 'background 0.12s',
+      }}
+    >
+      {book.thumbnailUrl && (
+        <img src={book.thumbnailUrl} alt="" style={{ width: '32px', height: '44px', objectFit: 'cover', borderRadius: '2px', flexShrink: 0 }} />
+      )}
+      <div style={{ minWidth: 0 }}>
+        <p style={{ fontSize: theme.font.size.sm, fontWeight: theme.font.weight.medium, color: theme.colors.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {book.title}
+        </p>
+        <p style={{ fontSize: theme.font.size.xs, color: theme.colors.textMuted, marginTop: '2px' }}>
+          {book.author}{book.publisher ? ` · ${book.publisher}` : ''}
+        </p>
+      </div>
+    </li>
+  );
 }
 
-function Field({ label, name, type = 'text', value, error, onChange, onBlur, placeholder, required, maxLength, min, max }) {
+// ── Helpers ────────────────────────────────────────────────────────────────
+function FormLabel({ children, required }) {
+  return (
+    <label style={{ display: 'block', fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, marginBottom: '8px', color: theme.colors.textSecondary }}>
+      {children}
+      {required && <span style={{ color: '#DC2626', marginLeft: '2px' }}>*</span>}
+    </label>
+  );
+}
+
+function ErrorMsg({ children }) {
+  return <p style={{ color: '#DC2626', fontSize: theme.font.size.xs, marginTop: '6px', marginBottom: 0 }}>{children}</p>;
+}
+
+function FormField({ label, name, type = 'text', value, error, onChange, onBlur, placeholder, required, maxLength, min, max }) {
   return (
     <div>
-      <label style={labelStyle}>{label} {required && <Required />}</label>
-      <input name={name} type={type} value={value} onChange={onChange} onBlur={onBlur}
+      <FormLabel required={required}>{label}</FormLabel>
+      <input
+        name={name} type={type} value={value}
+        onChange={onChange} onBlur={onBlur}
         placeholder={placeholder} maxLength={maxLength} min={min} max={max}
-        style={inputStyle(!!error)} />
-      {error && <p style={errorStyle}>{error}</p>}
+        style={inputBase(!!error)}
+      />
+      {error && <ErrorMsg>{error}</ErrorMsg>}
     </div>
   );
 }
 
-const labelStyle = { display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px', color: '#374151' };
-const errorStyle = { color: '#ef4444', fontSize: '12px', marginTop: '4px', marginBottom: 0 };
-const inputStyle = (hasError) => ({
-  width: '100%', padding: '10px 12px', fontSize: '14px',
-  border: `1px solid ${hasError ? '#ef4444' : '#d1d5db'}`,
-  borderRadius: '6px', boxSizing: 'border-box', outline: 'none',
+const inputBase = (hasError) => ({
+  width: '100%',
+  padding: '11px 14px',
+  fontSize: theme.font.size.base,
+  border: `1.5px solid ${hasError ? '#DC2626' : theme.colors.border}`,
+  borderRadius: theme.radius.md,
+  boxSizing: 'border-box',
+  outline: 'none',
+  color: theme.colors.textPrimary,
+  background: theme.colors.surface,
+  transition: 'border-color 0.15s',
 });

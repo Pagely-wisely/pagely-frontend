@@ -599,7 +599,7 @@ function UsedBookCard({ book }) {
             {book.originalPrice.toLocaleString()}원
           </span>
         </div>
-        <Button variant="secondary" size="sm" fullWidth>
+        <Button variant="secondary" size="sm" fullWidth onClick={() => navigate('/market')}>
           구매하기
         </Button>
       </div>
