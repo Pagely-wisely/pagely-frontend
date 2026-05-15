@@ -15,6 +15,7 @@ import { OrderDetailPage } from './pages/order/OrderDetailPage';
 import { MarketPage } from './pages/market/MarketPage';
 import { SalePostDetailPage } from './pages/market/SalePostDetailPage';
 import { CreateSalePostPage } from './pages/market/CreateSalePostPage';
+import { HomePage } from './pages/home/HomePage';
 
 function Private({ children }) {
   return <PrivateRoute>{children}</PrivateRoute>;
@@ -31,6 +32,10 @@ const router = createBrowserRouter([
   },
   {
     path: '/',
+    element: <Private><HomePage /></Private>,
+  },
+  {
+    path: '/market',
     element: <Private><MarketPage /></Private>,
   },
   {
