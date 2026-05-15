@@ -63,6 +63,7 @@ export function HomePage() {
     <div style={{ background: theme.colors.bg, minHeight: '100vh' }}>
       <HeroSection onMeetingClick={() => navigate('/meetings')} />
       <PopularMeetingsSection onMoreClick={() => navigate('/meetings')} />
+      <MeetingCtaSection onCreateClick={() => navigate('/meetings/new')} onBrowseClick={() => navigate('/meetings')} />
       <AiBooksSection />
       <UsedBooksSection onMoreClick={() => navigate('/market')} />
       <Footer />
@@ -398,6 +399,53 @@ function MeetingCard({ meeting }) {
         </div>
       </div>
     </div>
+  );
+}
+
+// ── Meeting CTA ────────────────────────────────────────────────────────────
+function MeetingCtaSection({ onCreateClick, onBrowseClick }) {
+  return (
+    <section style={{ padding: '0 32px' }}>
+      <div
+        style={{
+          maxWidth: theme.spacing.container,
+          margin: '0 auto',
+          background: theme.colors.bgDark,
+          borderRadius: theme.radius.xl,
+          padding: '52px 64px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '40px',
+        }}
+      >
+        <div>
+          <p style={{ fontSize: theme.font.size.sm, color: theme.colors.accent, fontWeight: theme.font.weight.semibold, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '12px' }}>
+            나만의 독서 모임
+          </p>
+          <h2 style={{ fontSize: '28px', fontWeight: theme.font.weight.bold, color: theme.colors.textOnDark, lineHeight: 1.3, marginBottom: '12px', letterSpacing: '-0.02em' }}>
+            직접 모임을 만들어보세요
+          </h2>
+          <p style={{ fontSize: theme.font.size.base, color: 'rgba(255,255,255,0.65)', lineHeight: 1.7 }}>
+            원하는 책, 원하는 방식으로<br />뜻이 맞는 독서인들을 모아보세요
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: '12px', flexShrink: 0 }}>
+          <Button variant="outline"
+            style={{ borderColor: 'rgba(255,255,255,0.4)', color: '#fff' }}
+            onClick={onBrowseClick}
+          >
+            모임 둘러보기
+          </Button>
+          <Button variant="primary"
+            style={{ background: theme.colors.accent, borderColor: theme.colors.accent, color: '#fff' }}
+            onClick={onCreateClick}
+          >
+            모임 만들기
+          </Button>
+        </div>
+      </div>
+    </section>
   );
 }
 

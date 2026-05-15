@@ -16,6 +16,9 @@ import { MarketPage } from './pages/market/MarketPage';
 import { SalePostDetailPage } from './pages/market/SalePostDetailPage';
 import { CreateSalePostPage } from './pages/market/CreateSalePostPage';
 import { HomePage } from './pages/home/HomePage';
+import { MeetingListPage } from './pages/meeting/MeetingListPage';
+import { MeetingDetailPage } from './pages/meeting/MeetingDetailPage';
+import { CreateMeetingPage } from './pages/meeting/CreateMeetingPage';
 
 function Private({ children }) {
   return <PrivateRoute>{children}</PrivateRoute>;
@@ -37,6 +40,14 @@ const router = createBrowserRouter([
   {
     path: '/market',
     element: <Private><MarketPage /></Private>,
+  },
+  {
+    path: 'meetings',
+    children: [
+      { index: true, element: <Private><MeetingListPage /></Private> },
+      { path: 'new', element: <Private><CreateMeetingPage /></Private> },
+      { path: ':meetingId', element: <Private><MeetingDetailPage /></Private> },
+    ],
   },
   {
     path: 'sale-posts/new',
