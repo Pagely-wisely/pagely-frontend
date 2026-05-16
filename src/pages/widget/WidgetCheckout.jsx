@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../../components/common/Button';
 import { theme } from '../../styles/theme';
 
-const clientKey = 'test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm';
+const clientKey = import.meta.env.TOSS_CLIENT_KEY;
 const customerKey = generateRandomString();
 
 export function WidgetCheckoutPage() {
