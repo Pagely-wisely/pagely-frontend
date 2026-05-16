@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '../../components/common/Button';
+import { theme } from '../../styles/theme';
 
 const GENDER_OPTIONS = [
   { value: 'MALE', label: '남성' },
@@ -7,38 +9,14 @@ const GENDER_OPTIONS = [
 ];
 
 const RULES = {
-  loginId: (v) => {
-    if (!v) return '아이디를 입력하세요.';
-    if (!/^[a-zA-Z0-9_]{4,50}$/.test(v)) return '4~50자, 영문·숫자·언더스코어(_)만 사용 가능합니다.';
-  },
-  email: (v) => {
-    if (!v) return '이메일을 입력하세요.';
-    if (v.length > 100) return '이메일은 100자 이하여야 합니다.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return '올바른 이메일 형식이 아닙니다.';
-  },
-  password: (v) => {
-    if (!v) return '비밀번호를 입력하세요.';
-    if (v.length < 10 || v.length > 64) return '비밀번호는 10~64자여야 합니다.';
-    if (/\s/.test(v)) return '비밀번호에 공백을 포함할 수 없습니다.';
-  },
-  name: (v) => {
-    if (!v) return '이름을 입력하세요.';
-    if (v.length > 100) return '이름은 100자 이하여야 합니다.';
-  },
-  nickname: (v) => {
-    if (!v) return '닉네임을 입력하세요.';
-    if (v.length < 2 || v.length > 30) return '닉네임은 2~30자여야 합니다.';
-  },
-  phone: (v) => {
-    if (!v) return '전화번호를 입력하세요.';
-    if (!/^010-\d{4}-\d{4}$/.test(v)) return '010-0000-0000 형식으로 입력하세요.';
-  },
-  gender: (v) => {
-    if (!v) return '성별을 선택하세요.';
-  },
-  birthDate: (v) => {
-    if (!v) return '생년월일을 입력하세요.';
-  },
+  loginId:   (v) => { if (!v) return '아이디를 입력하세요.'; if (!/^[a-zA-Z0-9_]{4,50}$/.test(v)) return '4~50자, 영문·숫자·언더스코어(_)만 사용 가능합니다.'; },
+  email:     (v) => { if (!v) return '이메일을 입력하세요.'; if (v.length > 100) return '이메일은 100자 이하여야 합니다.'; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return '올바른 이메일 형식이 아닙니다.'; },
+  password:  (v) => { if (!v) return '비밀번호를 입력하세요.'; if (v.length < 10 || v.length > 64) return '비밀번호는 10~64자여야 합니다.'; if (/\s/.test(v)) return '비밀번호에 공백을 포함할 수 없습니다.'; },
+  name:      (v) => { if (!v) return '이름을 입력하세요.'; if (v.length > 100) return '이름은 100자 이하여야 합니다.'; },
+  nickname:  (v) => { if (!v) return '닉네임을 입력하세요.'; if (v.length < 2 || v.length > 30) return '닉네임은 2~30자여야 합니다.'; },
+  phone:     (v) => { if (!v) return '전화번호를 입력하세요.'; if (!/^010-\d{4}-\d{4}$/.test(v)) return '010-0000-0000 형식으로 입력하세요.'; },
+  gender:    (v) => { if (!v) return '성별을 선택하세요.'; },
+  birthDate: (v) => { if (!v) return '생년월일을 입력하세요.'; },
 };
 
 function validate(form) {
@@ -112,65 +90,111 @@ export function SignupPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f9fafb', padding: '40px 16px' }}>
-      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: '12px', padding: '40px 36px', width: '400px' }}>
-        <h1 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '6px', color: '#1b64da' }}>Pagely</h1>
-        <p style={{ color: '#8b95a1', fontSize: '14px', marginBottom: '28px' }}>회원가입</p>
-
-        <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <Field label="아이디" name="loginId" value={form.loginId} error={errors.loginId}
-            onChange={handleChange} onBlur={handleBlur} placeholder="4~50자, 영문/숫자/언더스코어" required />
-          <Field label="이메일" name="email" type="email" value={form.email} error={errors.email}
-            onChange={handleChange} onBlur={handleBlur} placeholder="example@email.com" required />
-          <Field label="비밀번호" name="password" type="password" value={form.password} error={errors.password}
-            onChange={handleChange} onBlur={handleBlur} placeholder="10~64자, 공백 불가" required autoComplete="new-password" />
-          <Field label="이름" name="name" value={form.name} error={errors.name}
-            onChange={handleChange} onBlur={handleBlur} placeholder="실명을 입력하세요" required />
-          <Field label="닉네임" name="nickname" value={form.nickname} error={errors.nickname}
-            onChange={handleChange} onBlur={handleBlur} placeholder="2~30자" required />
-          <Field label="핸드폰" name="phone" value={form.phone} error={errors.phone}
-            onChange={handleChange} onBlur={handleBlur} placeholder="010-0000-0000" required />
-
-          <div>
-            <label style={labelStyle}>성별 <Required /></label>
-            <select name="gender" value={form.gender} onChange={handleChange} onBlur={handleBlur}
-              style={{ ...inputStyle(!!errors.gender), background: '#fff' }}>
-              <option value="">선택하세요</option>
-              {GENDER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-            {errors.gender && <p style={errorStyle}>{errors.gender}</p>}
+    <div style={{ minHeight: '100vh', display: 'flex', background: theme.colors.bg }}>
+      {/* Left panel */}
+      <div style={{
+        width: '45%', background: theme.colors.bgDark,
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+        padding: '64px 48px',
+      }}>
+        <div style={{ maxWidth: '320px', width: '100%' }}>
+          <p style={{ fontSize: theme.font.size.xxl, fontWeight: theme.font.weight.bold, color: '#fff', marginBottom: '16px', letterSpacing: '-0.02em' }}>
+            Pagely
+          </p>
+          <p style={{ fontSize: theme.font.size.md, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, marginBottom: '48px' }}>
+            Pagely와 함께라면<br />독서가 더 즐거워집니다.
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {[
+              { icon: '📚', text: '다양한 독서 모임 참여' },
+              { icon: '🛍️', text: '중고 도서 사고팔기' },
+              { icon: '🤖', text: 'AI 맞춤 도서 추천' },
+            ].map(({ icon, text }) => (
+              <div key={text} style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <span style={{ fontSize: '22px' }}>{icon}</span>
+                <span style={{ fontSize: theme.font.size.base, color: 'rgba(255,255,255,0.8)', fontWeight: theme.font.weight.medium }}>{text}</span>
+              </div>
+            ))}
           </div>
+        </div>
+      </div>
 
-          <Field label="생년월일" name="birthDate" type="date" value={form.birthDate} error={errors.birthDate}
-            onChange={handleChange} onBlur={handleBlur} required />
+      {/* Right panel */}
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 32px' }}>
+        <div style={{ width: '100%', maxWidth: '420px' }}>
+          <p style={{ fontSize: theme.font.size.sm, color: theme.colors.accent, fontWeight: theme.font.weight.semibold, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '10px' }}>
+            Get started
+          </p>
+          <h1 style={{ fontSize: theme.font.size.xxl, fontWeight: theme.font.weight.bold, color: theme.colors.textPrimary, marginBottom: '8px', letterSpacing: '-0.02em' }}>
+            회원가입
+          </h1>
+          <p style={{ fontSize: theme.font.size.base, color: theme.colors.textMuted, marginBottom: '32px' }}>
+            Pagely 계정을 만들어보세요
+          </p>
 
-          {submitError && <p style={{ color: '#ef4444', fontSize: '13px', margin: 0 }}>{submitError}</p>}
+          <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <Field label="아이디" name="loginId" value={form.loginId} error={errors.loginId}
+                onChange={handleChange} onBlur={handleBlur} placeholder="영문/숫자/언더스코어" required />
+              <Field label="닉네임" name="nickname" value={form.nickname} error={errors.nickname}
+                onChange={handleChange} onBlur={handleBlur} placeholder="2~30자" required />
+            </div>
 
-          <button type="submit" className="button" disabled={loading}
-            style={{ margin: '4px 0 0 0', width: '100%', padding: '12px', boxSizing: 'border-box' }}>
-            {loading ? '가입 중...' : '회원가입'}
-          </button>
-        </form>
+            <Field label="이메일" name="email" type="email" value={form.email} error={errors.email}
+              onChange={handleChange} onBlur={handleBlur} placeholder="example@email.com" required />
 
-        <p style={{ textAlign: 'center', marginTop: '16px', fontSize: '13px', color: '#8b95a1' }}>
-          이미 계정이 있으신가요?{' '}
-          <span onClick={() => navigate('/login')} style={{ color: '#1b64da', cursor: 'pointer', fontWeight: '600' }}>
-            로그인
-          </span>
-        </p>
+            <Field label="비밀번호" name="password" type="password" value={form.password} error={errors.password}
+              onChange={handleChange} onBlur={handleBlur} placeholder="10~64자, 공백 불가" required autoComplete="new-password" />
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <Field label="이름" name="name" value={form.name} error={errors.name}
+                onChange={handleChange} onBlur={handleBlur} placeholder="실명" required />
+              <Field label="핸드폰" name="phone" value={form.phone} error={errors.phone}
+                onChange={handleChange} onBlur={handleBlur} placeholder="010-0000-0000" required />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div>
+                <label style={labelStyle}>성별 <span style={{ color: '#DC2626' }}>*</span></label>
+                <select name="gender" value={form.gender} onChange={handleChange} onBlur={handleBlur}
+                  style={{ ...inputStyle(!!errors.gender), background: theme.colors.surface }}>
+                  <option value="">선택하세요</option>
+                  {GENDER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+                {errors.gender && <p style={errorStyle}>{errors.gender}</p>}
+              </div>
+              <Field label="생년월일" name="birthDate" type="date" value={form.birthDate} error={errors.birthDate}
+                onChange={handleChange} onBlur={handleBlur} required />
+            </div>
+
+            {submitError && (
+              <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: theme.radius.md, padding: '10px 14px', color: '#DC2626', fontSize: theme.font.size.sm }}>
+                {submitError}
+              </div>
+            )}
+
+            <Button type="submit" variant="primary" size="lg" fullWidth disabled={loading} style={{ marginTop: '4px' }}>
+              {loading ? '가입 중...' : '회원가입'}
+            </Button>
+          </form>
+
+          <p style={{ textAlign: 'center', marginTop: '24px', fontSize: theme.font.size.sm, color: theme.colors.textMuted }}>
+            이미 계정이 있으신가요?{' '}
+            <span onClick={() => navigate('/login')}
+              style={{ color: theme.colors.primary, cursor: 'pointer', fontWeight: theme.font.weight.semibold }}>
+              로그인
+            </span>
+          </p>
+        </div>
       </div>
     </div>
   );
 }
 
-function Required() {
-  return <span style={{ color: '#ef4444', marginLeft: '2px' }}>*</span>;
-}
-
 function Field({ label, name, type = 'text', value, error, onChange, onBlur, placeholder, required, autoComplete }) {
   return (
     <div>
-      <label style={labelStyle}>{label} {required && <Required />}</label>
+      <label style={labelStyle}>{label}{required && <span style={{ color: '#DC2626', marginLeft: '2px' }}>*</span>}</label>
       <input name={name} type={type} value={value} onChange={onChange} onBlur={onBlur}
         placeholder={placeholder} autoComplete={autoComplete}
         style={inputStyle(!!error)} />
@@ -179,10 +203,28 @@ function Field({ label, name, type = 'text', value, error, onChange, onBlur, pla
   );
 }
 
-const labelStyle = { display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px', color: '#374151' };
-const errorStyle = { color: '#ef4444', fontSize: '12px', marginTop: '4px', marginBottom: 0 };
+const labelStyle = {
+  display: 'block',
+  fontSize: theme.font.size.sm,
+  fontWeight: theme.font.weight.semibold,
+  color: theme.colors.textSecondary,
+  marginBottom: '8px',
+};
+
+const errorStyle = {
+  color: '#DC2626',
+  fontSize: theme.font.size.xs,
+  marginTop: '4px',
+  marginBottom: 0,
+};
+
 const inputStyle = (hasError) => ({
-  width: '100%', padding: '10px 12px', fontSize: '14px',
-  border: `1px solid ${hasError ? '#ef4444' : '#d1d5db'}`,
-  borderRadius: '6px', boxSizing: 'border-box', outline: 'none',
+  width: '100%', padding: '11px 14px',
+  fontSize: theme.font.size.base,
+  border: `1.5px solid ${hasError ? '#DC2626' : theme.colors.border}`,
+  borderRadius: theme.radius.md,
+  boxSizing: 'border-box', outline: 'none',
+  color: theme.colors.textPrimary,
+  background: theme.colors.surface,
+  transition: 'border-color 0.15s',
 });

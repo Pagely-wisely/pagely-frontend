@@ -46,14 +46,7 @@ export function NavBar() {
         {/* Logo */}
         <span
           onClick={() => navigate('/')}
-          style={{
-            fontSize: '22px',
-            fontWeight: theme.font.weight.bold,
-            color: theme.colors.primary,
-            cursor: 'pointer',
-            letterSpacing: '-0.5px',
-            flexShrink: 0,
-          }}
+          style={{ fontSize: '22px', fontWeight: theme.font.weight.bold, color: theme.colors.primary, cursor: 'pointer', letterSpacing: '-0.5px', flexShrink: 0 }}
         >
           Pagely
         </span>

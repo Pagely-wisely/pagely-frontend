@@ -675,14 +675,7 @@ function Footer() {
         }}
       >
         <div>
-          <p
-            style={{
-              fontSize: theme.font.size.xl,
-              fontWeight: theme.font.weight.bold,
-              color: theme.colors.textOnDark,
-              marginBottom: '8px',
-            }}
-          >
+          <p style={{ fontSize: theme.font.size.xl, fontWeight: theme.font.weight.bold, color: theme.colors.textOnDark, marginBottom: '8px' }}>
             Pagely
           </p>
           <p style={{ fontSize: theme.font.size.sm, lineHeight: 1.6 }}>
