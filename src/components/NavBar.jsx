@@ -7,7 +7,6 @@ const NAV_LINKS = [
   { label: '모임 찾기', path: '/meetings' },
   { label: '도서 추천', path: '/books' },
   { label: '중고 도서', path: '/market' },
-  { label: '커뮤니티', path: '/community' },
 ];
 
 export function NavBar() {
